@@ -1,0 +1,12 @@
+a.btn-header-main {
+    text-decoration: none;
+    background-color: blue;
+    color: white;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+header {
+    margin-top: 15px;
+    height: 30px;
+}
