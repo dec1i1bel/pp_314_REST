@@ -1,6 +1,5 @@
 package ru.kata.spring.boot_security.demo.service;
 
-import org.hibernate.Hibernate;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -83,14 +82,20 @@ public class UserServiceImp implements UserService, UserDetailsService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<User> findAll() {
-        return userDao.findAll();
+    public User findByEmailWithRoles(String email) {
+        return userDao.findByEmailWithRoles(email);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<User> findAllWithRoles() {
+        return userDao.findAllWithRoles();
     }
 
     @Override
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        User user = userDao.findByEmail(email);
+        User user = userDao.findByEmailWithRoles(email);
 
         if (user == null) {
             throw new UsernameNotFoundException(String.format(
@@ -98,7 +103,6 @@ public class UserServiceImp implements UserService, UserDetailsService {
                     email
             ));
         }
-        Hibernate.initialize(user.getRoles());
         return user;
     }
 }

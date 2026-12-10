@@ -5,7 +5,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -15,9 +14,7 @@ import ru.kata.spring.boot_security.demo.dao.UserDao;
 import ru.kata.spring.boot_security.demo.model.Role;
 import ru.kata.spring.boot_security.demo.model.User;
 
-import javax.persistence.EntityNotFoundException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -56,6 +53,7 @@ public class UserServiceImpTest {
     private String email;
     private User userToAdd;
     private User userToUpdate;
+    private User userToUpdateWithRoles;
     private Role roleAdmin;
     private Role roleUser;
     private List<Long> roleIds;
@@ -64,7 +62,6 @@ public class UserServiceImpTest {
     @BeforeEach
     void setUp() {
         String name = "Тест Тестов";
-        String phone = "+79112223344";
         String password = "$2a$04$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy";
         email = "test@mail.ru";
         userToAdd = new User(name, email, password);
@@ -73,6 +70,8 @@ public class UserServiceImpTest {
         roleUser = new Role(2L, "ROLE_USER");
         roleIds = new ArrayList<>(List.of(1L, 2L));
         roleSet = Set.of(roleUser, roleAdmin);
+        userToUpdateWithRoles = userToUpdate;
+        userToUpdateWithRoles.setRoles(roleSet);
     }
 
     @DisplayName("User add: no roles list -> user with no roles added, roleService not used")
@@ -162,22 +161,41 @@ public class UserServiceImpTest {
         verify(userDao, times(1)).findByEmail(emailNotExists);
     }
 
-    @DisplayName("User findAll: returns the list from DAO")
+    @DisplayName("User findByEmailWithRoles: found, returns User with roles from DAO")
     @Test
-    void findAll_usersFound() {
-        List<User> users = List.of(userToUpdate, new User(2L, "Тест 2", "+79887776655", "test2@mail.ru"));
-        when(userDao.findAll()).thenReturn(users);
-        List<User> actual = userService.findAll();
-        assertSame(users, actual);
-        verify(userDao, times(1)).findAll();
+    void findByEmailWithRoles_userFound() {
+        when(userDao.findByEmailWithRoles(email)).thenReturn(userToUpdateWithRoles);
+        User actual = userService.findByEmailWithRoles(email);
+        assertSame(userToUpdateWithRoles, actual);
+        verify(userDao, times(1)).findByEmailWithRoles(email);
     }
 
-    @DisplayName("User findAll: returns empty list when DAO has none")
+    @DisplayName("User findByEmailWithRoles: not found, returns null")
     @Test
-    void findAll_usersNotFound() {
-        when(userDao.findAll()).thenReturn(Collections.emptyList());
-        List<User> actual = userService.findAll();
+    void findByEmailWithRoles_userNotFound() {
+        String emailNotExists = "not_existed@mail.ru";
+        when(userDao.findByEmailWithRoles(emailNotExists)).thenReturn(null);
+        User actual = userService.findByEmailWithRoles(emailNotExists);
+        assertNull(actual);
+        verify(userDao, times(1)).findByEmailWithRoles(emailNotExists);
+    }
+
+    @DisplayName("User findAllWithRoles: returns the list from DAO")
+    @Test
+    void findAllWithRoles_usersFound() {
+        List<User> users = List.of(userToUpdate, new User(2L, "Тест 2", "+79887776655", "test2@mail.ru"));
+        when(userDao.findAllWithRoles()).thenReturn(users);
+        List<User> actual = userService.findAllWithRoles();
+        assertSame(users, actual);
+        verify(userDao, times(1)).findAllWithRoles();
+    }
+
+    @DisplayName("User findAllWithRoles: returns empty list when DAO has none")
+    @Test
+    void findAllWithRoles_usersNotFound() {
+        when(userDao.findAllWithRoles()).thenReturn(Collections.emptyList());
+        List<User> actual = userService.findAllWithRoles();
         assertTrue(actual.isEmpty());
-        verify(userDao, times(1)).findAll();
+        verify(userDao, times(1)).findAllWithRoles();
     }
 }

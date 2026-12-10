@@ -9,5 +9,6 @@ spring.datasource.password=${db.password}
 
 # Hibernate
 spring.jpa.show-sql=true
-# В конфиге есть идемпотентное автозаполнение таблиц тестовыми данными
 spring.jpa.hibernate.ddl-auto=create-drop
+# отключаем OSIV
+spring.jpa.open-in-view=false

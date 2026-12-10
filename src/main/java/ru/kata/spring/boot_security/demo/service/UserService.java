@@ -19,5 +19,7 @@ public interface UserService {
 
     User findByEmail(String email);
 
-    List<User> findAll();
+    User findByEmailWithRoles(String email);
+
+    List<User> findAllWithRoles();
 }

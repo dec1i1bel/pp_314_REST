@@ -58,7 +58,7 @@ public class User implements UserDetails {
     private String email;
 
     @NotBlank(message = "Пароль не может быть пустым")
-    @Column(nullable = false, length = 255)
+    @Column(nullable = false)
     private String password; // хеш пароля
 
 //    В Role не создаётся связываемое поле. Это однонаправленная связь, достаточно для Spring Security

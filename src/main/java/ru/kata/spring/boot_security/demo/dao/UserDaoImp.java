@@ -82,15 +82,28 @@ public class UserDaoImp implements UserDao {
 
     @Override
     public User findByEmail(String email) {
+        return findByEmailInner(email, false);
+    }
+
+    @Override
+    public User findByEmailWithRoles(String email) {
+        return findByEmailInner(email, true);
+    }
+
+    private User findByEmailInner(String email, boolean withRoles) {
         try {
-            return (User) entityManager.createQuery("FROM User u WHERE u.email = :email")
+            String hql = withRoles
+                    ? "SELECT DISTINCT u FROM User u LEFT JOIN FETCH u.roles WHERE u.email = :email"
+                    : "FROM User u WHERE u.email = :email";
+
+            return (User) entityManager.createQuery(hql)
                     .setParameter("email", email)
                     .getSingleResult();
         } catch (NoResultException e) {
             Logger.log(
                     "user-dao",
                     String.format("User not found by email %s. %s", email, e.getMessage()),
-                    "ERROR",
+                    "INFO",
                     getClass().getName()
             );
             return null;
@@ -98,7 +111,7 @@ public class UserDaoImp implements UserDao {
             Logger.log(
                     "user-dao",
                     String.format("Error finding user by email %s. %s", email, e.getMessage()),
-                    "ERROR",
+                    "INFO",
                     getClass().getName()
             );
             return null;
@@ -106,7 +119,9 @@ public class UserDaoImp implements UserDao {
     }
 
     @Override
-    public List<User> findAll() {
-        return entityManager.createQuery("from User", User.class).getResultList();
+    public List<User> findAllWithRoles() {
+        return entityManager.createQuery(
+                "SELECT DISTINCT u FROM User u LEFT JOIN FETCH u.roles", User.class)
+                .getResultList();
     }
 }

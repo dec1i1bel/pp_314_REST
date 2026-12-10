@@ -20,7 +20,7 @@ public class UserController {
 
 	@GetMapping("/user")
 	public String userPage(Authentication authentication, Model model) {
-		User current = userService.findByEmail(authentication.getName());
+		User current = userService.findByEmailWithRoles(authentication.getName());
 		model.addAttribute("user", current);
 		return "user";
 	}

@@ -35,7 +35,7 @@ public class AdminController {
         ModelAndView modelAndView = new ModelAndView("/admin");
         modelAndView.addObject("roles", roleService.findAll());
         modelAndView.addObject("user", new User());
-        modelAndView.addObject("users", userService.findAll());
+        modelAndView.addObject("users", userService.findAllWithRoles());
         return modelAndView;
     }
 
