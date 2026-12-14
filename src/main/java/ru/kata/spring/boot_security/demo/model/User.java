@@ -1,5 +1,6 @@
 package ru.kata.spring.boot_security.demo.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
@@ -59,6 +60,7 @@ public class User implements UserDetails {
 
     @NotBlank(message = "Пароль не может быть пустым")
     @Column(nullable = false)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password; // хеш пароля
 
 //    В Role не создаётся связываемое поле. Это однонаправленная связь, достаточно для Spring Security

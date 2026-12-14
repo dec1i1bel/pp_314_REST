@@ -1,0 +1,13 @@
+<nav class="navbar navbar-expand navbar-dark bg-dark px-3">
+    <div class="container-fluid d-flex justify-content-between align-items-center px-3">
+        <span class="navbar-text text-white fs-5">
+            <strong><a class="text-decoration-none" id="header-email"></a></strong>
+            with roles:
+            <span id="header-roles"></span>
+        </span>
+        <form action="/logout" method="post">
+            <input type="hidden" name="_csrf" id="logout-csrf">
+            <button type="submit" class="btn btn-link nav-link text-secondary">Logout</button>
+        </form>
+    </div>
+</nav>

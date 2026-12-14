@@ -10,3 +10,7 @@ header {
     margin-top: 15px;
     height: 30px;
 }
+
+#header-placeholder {
+    min-height: 56px;
+}

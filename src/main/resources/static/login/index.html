@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <title>Login</title>
+</head>
+<body class="bg-light">
+
+<main class="container">
+    <div class="row justify-content-center mt-5">
+        <div class="col-11 col-sm-8 col-md-5 col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h4 class="card-title left font-weight-bold">Please sign in</h4>
+
+                    <div class="alert alert-danger alert-dismissible d-none" id="login-error" role="alert"></div>
+                    <div class="alert alert-success alert-dismissible d-none" id="login-success" role="alert"></div>
+
+                    <form action="/login" method="post" id="login--form">
+                        <div>
+                            <input type="email" class="form-control" id="login--username"
+                                   name="username" placeholder="Email address" required autofocus>
+                        </div>
+                        <div class="mb-2">
+                            <input type="password" class="form-control" id="login--password"
+                                   name="password" placeholder="Password" required>
+                        </div>
+                        <input type="hidden" name="_csrf" id="csrf">
+                        <button type="submit" class="btn btn-primary w-100">Sign in</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer>
+    <script src="/assets/js/bootstrap.min.js"></script>
+    <script src="/login/script.js"></script>
+</footer>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <title>User</title>
+</head>
+<body class="bg-light">
+
+<!-- Верхняя панель -->
+<div id="header-placeholder"></div>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- Боковая панель пользователя -->
+        <aside class="col-12 col-md-2 bg-white pt-3 min-vh-100">
+            <ul class="list-group">
+                <li class="list-group-item active">User</li>
+            </ul>
+        </aside>
+
+        <main class="col-md-10 pt-3 px-4">
+            <h1 class="display-4">User information-page</h1>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h4 class="mb-0">About user</h4>
+                </div>
+
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">First Name</th>
+                            <th scope="col">Last Name</th>
+                            <th scope="col">Age</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Roles</th>
+                        </tr>
+                        </thead>
+                        <tbody id="user-single-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<footer>
+    <script src="/assets/js/common.js"></script>
+    <script src="/user/script.js"></script>
+    <script src="/assets/js/bootstrap.min.js"></script>
+</footer>
+
+</body>
+</html>
