@@ -11,7 +11,13 @@ function showAlert(id, message, autoHideMs) {
         return;
     }
 
-    el.querySelector('.alert-text').textContent = message;
+    const alertText = el.querySelector('.alert-text');
+
+    if (alertText === null) {
+        return;
+    }
+
+    alertText.textContent = message;
     el.hidden = false;
     clearTimeout(timers[id]);
     if (autoHideMs) timers[id] = setTimeout(() => hideAlert(id), autoHideMs);

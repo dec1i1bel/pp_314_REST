@@ -8,7 +8,6 @@ async function fetchUsers() {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
-                // 'Authorization': `Bearer ${localStorage.getItem('token')}`,
             },
         });
 
@@ -115,10 +114,12 @@ async function renderRoles() {
 }
 
 async function createUser(payload) {
+    const csrf = document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1];
     const response = await fetch('/api/admin/users', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
+            'X-XSRF-TOKEN': decodeURIComponent(csrf)
         },
         body: JSON.stringify(payload),
     });
@@ -159,10 +160,12 @@ function setListStatus(message) {
 }
 
 async function updateUser(id, payload) {
+    const csrf = document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1];
     const response = await fetch(`/api/admin/users/${id}`, {
         method: 'PUT',
         headers: {
             'Content-Type': 'application/json',
+            'X-XSRF-TOKEN': decodeURIComponent(csrf)
         },
         body: JSON.stringify(payload),
     });
