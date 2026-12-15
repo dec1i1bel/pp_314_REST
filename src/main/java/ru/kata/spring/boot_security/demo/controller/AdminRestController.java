@@ -14,8 +14,10 @@ import ru.kata.spring.boot_security.demo.dto.ApiResponseDto;
 import ru.kata.spring.boot_security.demo.dto.UserWithRoleIdsDto;
 import ru.kata.spring.boot_security.demo.model.Role;
 import ru.kata.spring.boot_security.demo.model.User;
+import ru.kata.spring.boot_security.demo.service.ApiResponseDtoService;
 import ru.kata.spring.boot_security.demo.service.RoleService;
 import ru.kata.spring.boot_security.demo.service.UserService;
+import ru.kata.spring.boot_security.demo.service.UserWithRoleIdsDtoService;
 
 import java.util.List;
 
@@ -25,10 +27,19 @@ public class AdminRestController {
 
     private final UserService userService;
     private final RoleService roleService;
+    private final UserWithRoleIdsDtoService userDtoService;
+    private final ApiResponseDtoService apiResponseDtoService;
 
-    public AdminRestController(UserService userService, RoleService roleService) {
+    public AdminRestController(
+            UserService userService,
+            RoleService roleService,
+            UserWithRoleIdsDtoService userDtoService,
+            ApiResponseDtoService apiResponseDtoService
+    ) {
         this.userService = userService;
         this.roleService = roleService;
+        this.userDtoService = userDtoService;
+        this.apiResponseDtoService = apiResponseDtoService;
     }
 
     @GetMapping("/users")
@@ -37,59 +48,35 @@ public class AdminRestController {
     }
 
     @PostMapping("/users")
-    public ResponseEntity<ApiResponseDto> createUser(@RequestBody UserWithRoleIdsDto dto) {
+    public ResponseEntity<ApiResponseDto> createUser(
+            @RequestBody UserWithRoleIdsDto dto
+    ) {
+        userDtoService.create(dto);
 
-        User userDto = dto.getUser();
-        List<Long> roleIds = dto.getRoleIds();
-
-        User user = new User(
-                userDto.getName(),
-                userDto.getLastName(),
-                userDto.getAge(),
-                userDto.getEmail(),
-                userDto.getPassword()
-        );
-
-        userService.add(user, roleIds);
-
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(new ApiResponseDto("ok", String.format(
-                        "User %s (%s) created",
-                        userDto.getName(), userDto.getEmail()
-                )));
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(apiResponseDtoService.userCreated(dto));
     }
 
     @PutMapping("/users/{id}")
-    public ResponseEntity<ApiResponseDto> updateUser(@PathVariable Long id,
-                                                     @RequestBody UserWithRoleIdsDto dto) {
+    public ResponseEntity<ApiResponseDto> updateUser(
+            @PathVariable Long id,
+            @RequestBody UserWithRoleIdsDto dto
+    ) {
+        userDtoService.update(dto, id);
 
-        User userDto = dto.getUser();
-        List<Long> roleIds = dto.getRoleIds();
-
-        // Пустой/null пароль означает «не менять»: UserDaoImp.update подставит прежний хеш
-        User user = new User(
-                userDto.getName(),
-                userDto.getLastName(),
-                userDto.getAge(),
-                userDto.getEmail(),
-                userDto.getPassword()
-        );
-        // id берём из URL, а не из тела запроса
-        user.setUserId(id);
-
-        userService.update(user, roleIds);
-
-        return ResponseEntity.ok(new ApiResponseDto("ok", String.format(
-                "User %s (%s) updated",
-                userDto.getName(), userDto.getEmail()
-        )));
+        return ResponseEntity
+                .ok(apiResponseDtoService.userUpdated(dto));
     }
 
     @DeleteMapping("/users/{id}")
-    public ResponseEntity<ApiResponseDto> deleteUser(@PathVariable Long id) {
+    public ResponseEntity<ApiResponseDto> deleteUser(
+            @PathVariable Long id
+    ) {
         userService.delete(id);
 
-        return ResponseEntity.ok(new ApiResponseDto("ok", String.format("User %d deleted", id)));
+        return ResponseEntity
+                .ok(apiResponseDtoService.userDeleted(id));
     }
 
     @GetMapping("/roles")

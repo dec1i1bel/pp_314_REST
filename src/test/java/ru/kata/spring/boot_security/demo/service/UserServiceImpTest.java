@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -26,6 +27,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -54,9 +57,6 @@ public class UserServiceImpTest {
     private User userToAdd;
     private User userToUpdate;
     private User userToUpdateWithRoles;
-    private Role roleAdmin;
-    private Role roleUser;
-    private List<Long> roleIds;
     private Set<Role> roleSet;
 
     @BeforeEach
@@ -66,9 +66,8 @@ public class UserServiceImpTest {
         email = "test@mail.ru";
         userToAdd = new User(name, email, password);
         userToUpdate = new User(1L, name, email, password);
-        roleAdmin = new Role(1L, "ROLE_ADMIN");
-        roleUser = new Role(2L, "ROLE_USER");
-        roleIds = new ArrayList<>(List.of(1L, 2L));
+        Role roleAdmin = new Role(1L, "ROLE_ADMIN");
+        Role roleUser = new Role(2L, "ROLE_USER");
         roleSet = Set.of(roleUser, roleAdmin);
         userToUpdateWithRoles = userToUpdate;
         userToUpdateWithRoles.setRoles(roleSet);
@@ -115,6 +114,98 @@ public class UserServiceImpTest {
     void updateUser_propagatesDaoException() {
         doThrow(new DataIntegrityViolationException("Duplicate entry")).when(userDao).update(userToUpdate);
         assertThrows(DataIntegrityViolationException.class, () -> userService.update(userToUpdate));
+    }
+
+    @DisplayName("User update(user, roleIds, userId): sets userId and roles, then updates via DAO")
+    @Test
+    void updateUser_withRolesAndUserId_setsIdAndRoles() {
+        User user = new User("Тест Тестов", email, "password");
+        List<Long> roleIds = List.of(1L, 2L);
+        when(roleService.findSetByIds(roleIds)).thenReturn(roleSet);
+
+        userService.update(user, roleIds, 5L);
+
+        assertEquals(5L, user.getUserId());
+        assertEquals(roleSet, user.getRoles());
+        verify(roleService, times(1)).findSetByIds(roleIds);
+        verify(userDao, times(1)).update(user);
+    }
+
+    @DisplayName("User update(user, roleIds, userId): overrides id already set on the user")
+    @Test
+    void updateUser_withRolesAndUserId_overridesExistingId() {
+        User user = new User(1L, "Тест Тестов", email, "password");
+        List<Long> roleIds = List.of(2L);
+        when(roleService.findSetByIds(roleIds)).thenReturn(roleSet);
+
+        userService.update(user, roleIds, 42L);
+
+        assertEquals(42L, user.getUserId());
+        verify(userDao, times(1)).update(user);
+    }
+
+    @DisplayName("User update(user, roleIds, userId): empty list -> user left without roles")
+    @Test
+    void updateUser_withRolesAndUserId_emptyRoleIds() {
+        User user = new User("Тест Тестов", email, "password");
+        user.setRoles(new HashSet<>(roleSet));
+        List<Long> roleIds = Collections.emptyList();
+        when(roleService.findSetByIds(roleIds)).thenReturn(Collections.emptySet());
+
+        userService.update(user, roleIds, 5L);
+
+        assertTrue(user.getRoles().isEmpty());
+        assertEquals(5L, user.getUserId());
+        verify(userDao, times(1)).update(user);
+    }
+
+    @DisplayName("User update(user, roleIds, userId): null list -> user left without roles")
+    @Test
+    void updateUser_withRolesAndUserId_nullRoleIds() {
+        User user = new User("Тест Тестов", email, "password");
+        user.setRoles(new HashSet<>(roleSet));
+        when(roleService.findSetByIds(null)).thenReturn(Collections.emptySet());
+
+        userService.update(user, null, 5L);
+
+        assertTrue(user.getRoles().isEmpty());
+        verify(userDao, times(1)).update(user);
+    }
+
+    @DisplayName("User update(user, roleIds, userId): roles are loaded before DAO update")
+    @Test
+    void updateUser_withRolesAndUserId_callOrder() {
+        User user = new User("Тест Тестов", email, "password");
+        List<Long> roleIds = List.of(1L);
+        when(roleService.findSetByIds(roleIds)).thenReturn(roleSet);
+
+        userService.update(user, roleIds, 5L);
+
+        InOrder order = inOrder(roleService, userDao);
+        order.verify(roleService).findSetByIds(roleIds);
+        order.verify(userDao).update(user);
+    }
+
+    @DisplayName("User update(user, roleIds, userId): propagates DataIntegrityViolationException from DAO")
+    @Test
+    void updateUser_withRolesAndUserId_propagatesDaoException() {
+        User user = new User("Тест Тестов", email, "password");
+        List<Long> roleIds = List.of(1L);
+        when(roleService.findSetByIds(roleIds)).thenReturn(roleSet);
+        doThrow(new DataIntegrityViolationException("Duplicate entry")).when(userDao).update(user);
+
+        assertThrows(DataIntegrityViolationException.class, () -> userService.update(user, roleIds, 5L));
+    }
+
+    @DisplayName("User update(user, roleIds, userId): roleService exception propagates, DAO not called")
+    @Test
+    void updateUser_withRolesAndUserId_propagatesRoleServiceException() {
+        User user = new User("Тест Тестов", email, "password");
+        List<Long> roleIds = List.of(1L);
+        when(roleService.findSetByIds(roleIds)).thenThrow(new IllegalStateException("Roles not found"));
+
+        assertThrows(IllegalStateException.class, () -> userService.update(user, roleIds, 5L));
+        verify(userDao, never()).update(user);
     }
 
     @DisplayName("User delete: delegates to DAO with the same id")

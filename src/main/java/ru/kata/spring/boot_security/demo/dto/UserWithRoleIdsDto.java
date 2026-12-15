@@ -13,6 +13,7 @@ public class UserWithRoleIdsDto {
     @NotNull
     @Valid
     private final User user;
+
     private final List<Long> roleIds;
 
     @JsonCreator

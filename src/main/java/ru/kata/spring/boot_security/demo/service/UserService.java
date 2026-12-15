@@ -13,6 +13,8 @@ public interface UserService {
 
     void update(User user, List<Long> roleIds);
 
+    void update(User user, List<Long> roleIds, long userId);
+
     void delete(long id);
 
     User findById(long id);

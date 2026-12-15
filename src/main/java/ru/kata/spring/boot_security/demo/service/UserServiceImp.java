@@ -57,9 +57,14 @@ public class UserServiceImp implements UserService, UserDetailsService {
     @Override
     @Transactional
     public void update(User user, List<Long> roleIds) {
-        Set<Role> roleSet = roleService.findSetByIds(roleIds);
-        user.setRoles(roleSet);
-        userDao.update(user);
+        updateInner(user, roleIds);
+    }
+
+    @Override
+    @Transactional
+    public void update(User user, List<Long> roleIds, long userId) {
+        user.setUserId(userId);
+        updateInner(user, roleIds);
     }
 
     @Override
@@ -104,5 +109,11 @@ public class UserServiceImp implements UserService, UserDetailsService {
             ));
         }
         return user;
+    }
+
+    private void updateInner(User user, List<Long> roleIds) {
+        Set<Role> roleSet = roleService.findSetByIds(roleIds);
+        user.setRoles(roleSet);
+        userDao.update(user);
     }
 }

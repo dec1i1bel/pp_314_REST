@@ -177,8 +177,12 @@ async function updateUser(id, payload) {
 }
 
 async function deleteUser(id) {
+    const csrf = document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1];
     const response = await fetch(`/api/admin/users/${id}`, {
         method: 'DELETE',
+        headers: {
+            'X-XSRF-TOKEN': decodeURIComponent(csrf)
+        },
     });
 
     if (!response.ok) {
